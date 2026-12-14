@@ -1,0 +1,27 @@
+name: Setup Python, uv, and Task
+description: Install Python from the caller's .python-version and set up uv and Task
+
+inputs:
+  uv-version:
+    description: Version of uv to install
+    default: '0.13.10'
+  task-version:
+    description: Version of Task to install
+    default: '3.54.0'
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      with:
+        python-version-file: .python-version
+    - name: Set up uv
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      with:
+        version: ${{ inputs.uv-version }}
+        enable-cache: true
+    - name: Set up Task
+      uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+      with:
+        version: ${{ inputs.task-version }}

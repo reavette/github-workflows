@@ -1,2 +1,84 @@
-# github-workflows
-Versioned reusable GitHub Actions workflows and setup actions
+# GitHub Workflows
+
+Reusable GitHub Actions workflows and setup actions. Pin each caller to a published version, such as `v0.1.0`, or to its full commit SHA.
+
+| Component | What it provides |
+| --- | --- |
+| `.github/workflows/release-please.yml` | Release PRs, tags, and GitHub releases using the caller’s Release Please config and manifest |
+| `.github/workflows/conventional-commits.yml` | Conventional Commit checks for the PR title and first commit |
+| `actions/setup-go-task` | Go from `go.mod` and a pinned Task version |
+| `actions/setup-python-uv-task` | Python from `.python-version`, pinned uv, and pinned Task |
+| `actions/setup-actionlint` | Checksum-verified actionlint for Linux x64 |
+
+## Release workflow
+
+Add a caller under `.github/workflows/` and keep `release-please-config.json` and `.release-please-manifest.json` in the caller. Release Please reads both files from the caller’s default branch. An existing application can keep its release strategy, version history, and package-specific version files.
+
+```yaml
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  release:
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    uses: reavette/github-workflows/.github/workflows/release-please.yml@v0.1.0
+```
+
+For this mode, enable **Allow GitHub Actions to create and approve pull requests** in the caller’s Actions settings. A release PR opened with `GITHUB_TOKEN` can require approval to run CI. A release published with this token will not trigger another workflow through a release or tag event. [GitHub token behavior](https://docs.github.com/en/actions/concepts/security/github_token)
+
+For App authentication, give the App Contents, Issues, and Pull requests read/write permissions and install it on the caller. Replace the job above with the following. The token is scoped to the caller repository. Set `runner-labels` to a JSON array only if the workflow should use different runners.
+
+```yaml
+jobs:
+  release:
+    permissions: {}
+    uses: reavette/github-workflows/.github/workflows/release-please.yml@v0.1.0
+    with:
+      app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+    secrets:
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+```
+
+The reusable workflow serializes releases for the default branch. Remove any caller concurrency group that uses the same `release-please-<branch>` name.
+
+## CI and linting
+
+Keep application checks in the caller’s Taskfile or scripts. Use setup actions as steps so each caller can keep its own runners, database services, test suites, build steps, and artifacts.
+
+```yaml
+steps:
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    with:
+      persist-credentials: false
+  - uses: reavette/github-workflows/actions/setup-go-task@v0.1.0
+    with:
+      task-version: '3.44.1'
+  - run: task validate
+```
+
+For a Python job, use `reavette/github-workflows/actions/setup-python-uv-task@v0.1.0` after checkout and run the caller’s locked install and checks. Add `reavette/github-workflows/actions/setup-actionlint@v0.1.0` before those checks if they run `actionlint`.
+
+To add PR subject checks, grant `contents: read` and add this job. Include `edited` alongside `opened`, `reopened`, and `synchronize` in the `pull_request` activity types so a title correction reruns the check. Configure squash merges to use the PR title as the commit subject if the title is your release convention.
+
+```yaml
+jobs:
+  conventional-commits:
+    uses: reavette/github-workflows/.github/workflows/conventional-commits.yml@v0.1.0
+```
+
+If this repository is private, enable cross-repository access in **Settings → Actions → General → Access**. Private callers under the same owner can then use its workflows. Public callers require a public shared repository. [Sharing private workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/share-across-private-repositories) · [Reusable workflow access rules](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations)
+
+## Versioning this repository
+
+Merge a releasable Conventional Commit to `main`. Release Please opens or updates a release PR and maintains the manifest, changelog, and `version.txt`. Once that PR is squash-merged, Release Please publishes the versioned tag and GitHub release. The first planned release is `v0.1.0`.
+
+Run `actionlint` from the repository root to check the workflows locally.
