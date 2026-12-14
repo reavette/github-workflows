@@ -82,3 +82,9 @@ If this repository is private, enable cross-repository access in **Settings → 
 Merge a releasable Conventional Commit to `main`. Release Please opens or updates a release PR and maintains the manifest, changelog, and `version.txt`. Once that PR is squash-merged, Release Please publishes the versioned tag and GitHub release. The first planned release is `v0.1.0`.
 
 Run `actionlint` from the repository root to check the workflows locally.
+
+### Automatic release PR merges
+
+Install a release App on this repository and set `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY`. Run **Release** on `main` and check that the App’s release PR starts CI. After both checks pass, run **Merge release PR** on `main` with `dry_run` enabled. If it reports that the PR is eligible, set `RELEASE_AUTOMERGE=true` and run the merge workflow with dry run disabled.
+
+With the variable enabled, successful release PR CI runs trigger the merge check. It verifies the App author, expected release files, and CI results for the current PR commit before requesting a squash merge for that commit. Clear the variable to pause automatic merges.
