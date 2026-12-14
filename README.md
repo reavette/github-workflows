@@ -125,6 +125,8 @@ If this repository is private, enable cross-repository access in **Settings → 
 
 ## Update action dependencies
 
+Dependabot checks public action references in workflows and setup actions weekly. Its update PRs include the matching lockfile changes for locked workflows. Tool versions passed as inputs and checksummed shell downloads are maintained separately.
+
 The workflow lockfile records the GitHub Actions commits that run in this repository's workflows. After changing an action reference or adding a workflow, regenerate and verify the lockfile from the repository root.
 
 ```sh
