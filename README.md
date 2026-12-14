@@ -8,6 +8,7 @@ Reusable GitHub Actions workflows and setup actions. Pin each caller to a publis
 | `.github/workflows/conventional-commits.yml` | Conventional Commit checks for the PR title and first commit |
 | `actions/setup-go-task` | Go from `go.mod` and a pinned Task version |
 | `actions/setup-python-uv-task` | Python from `.python-version`, pinned uv, and pinned Task |
+| `actions/setup-task` | Task with a shared default version |
 | `actions/setup-actionlint` | Checksum-verified actionlint for Linux x64 |
 
 ## Release workflow
@@ -66,6 +67,8 @@ steps:
 ```
 
 For a Python job, use `reavette/github-workflows/actions/setup-python-uv-task@v0.1.0` after checkout and run the caller’s locked install and checks. Add `reavette/github-workflows/actions/setup-actionlint@v0.1.0` before those checks if they run `actionlint`.
+
+For a job that only needs Task, use `reavette/github-workflows/actions/setup-task@v0.1.0`. The standalone action accepts a `version` override. The Go and Python setup actions use the same Task installer and accept their existing `task-version` override. All three install Task `3.54.0` by default.
 
 To add PR subject checks, grant `contents: read` and add this job. Include `edited` alongside `opened`, `reopened`, and `synchronize` in the `pull_request` activity types so a title correction reruns the check. Configure squash merges to use the PR title as the commit subject if the title is your release convention.
 
