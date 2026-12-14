@@ -37,7 +37,7 @@ jobs:
 
 For this mode, enable **Allow GitHub Actions to create and approve pull requests** in the caller’s Actions settings. A release PR opened with `GITHUB_TOKEN` can require approval to run CI. A release published with this token will not trigger another workflow through a release or tag event. [GitHub token behavior](https://docs.github.com/en/actions/concepts/security/github_token)
 
-For App authentication, give the App Contents, Issues, and Pull requests read/write permissions and install it on the caller. Replace the job above with the following. The token is scoped to the caller repository. Set `runner-labels` to a JSON array only if the workflow should use different runners.
+For App authentication, give the App Contents, Issues, and Pull requests read/write permissions and install it on the caller. Replace the job above with the following. The token is scoped to the caller repository.
 
 ```yaml
 jobs:
@@ -91,6 +91,35 @@ jobs:
   conventional-commits:
     uses: reavette/github-workflows/.github/workflows/conventional-commits.yml@v0.1.0
 ```
+
+### Choose a runner
+
+Both reusable workflows default to `ubuntu-latest`. To select a different runner, pass a JSON array of labels as the `runner-labels` input. In this example, `self-hosted-runner` is a custom label assigned to a runner available to the private caller repository.
+
+If both calls live in one file, a YAML anchor can reuse the list. Each reusable workflow also works as an independent call from a separate file.
+
+```yaml
+jobs:
+  release:
+    if: github.event_name == 'push'
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    uses: reavette/github-workflows/.github/workflows/release-please.yml@v0.1.0
+    with:
+      runner-labels: &runner_labels '["self-hosted","self-hosted-runner"]'
+
+  conventional-commits:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: reavette/github-workflows/.github/workflows/conventional-commits.yml@v0.1.0
+    with:
+      runner-labels: *runner_labels
+```
+
+Only route trusted workloads to a persistent self-hosted runner. Public callers should use GitHub-hosted runners for PR checks. [GitHub runner security guidance](https://docs.github.com/en/actions/reference/security/secure-use#hardening-for-self-hosted-runners)
 
 If this repository is private, enable cross-repository access in **Settings → Actions → General → Access**. Private callers under the same owner can then use its workflows. Public callers require a public shared repository. [Sharing private workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/share-across-private-repositories) · [Reusable workflow access rules](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations)
 
