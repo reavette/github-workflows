@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/reavette/github-workflows/compare/v0.1.1...v0.1.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **release:** simplify repository release metadata ([1589d9a](https://github.com/reavette/github-workflows/commit/1589d9a98a5426e31d0bae2c39693fa73020c5a4)), closes [#23](https://github.com/reavette/github-workflows/issues/23)
+
 ## [0.1.1](https://github.com/reavette/github-workflows/compare/v0.1.0...v0.1.1) (2026-12-17)
 
 
