@@ -1,0 +1,21 @@
+name: Setup actionlint
+description: Install the pinned and checksum-verified actionlint binary on Linux x64
+
+runs:
+  using: composite
+  steps:
+    - name: Install actionlint
+      shell: bash
+      run: |
+        if [[ "$RUNNER_OS" != Linux || "$RUNNER_ARCH" != X64 ]]; then
+          echo '::error::This actionlint installer requires a Linux x64 runner.'
+          exit 1
+        fi
+        tools_dir=$(mktemp -d "$RUNNER_TEMP/actionlint.XXXXXXXX")
+        archive="$tools_dir/actionlint.tar.gz"
+        curl --fail --silent --show-error --location --retry 3 --output "$archive" \
+          https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+        printf '%s  %s\n' '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8' "$archive" |
+          sha256sum --check
+        tar -xzf "$archive" -C "$tools_dir" actionlint
+        printf '%s\n' "$tools_dir" >> "$GITHUB_PATH"

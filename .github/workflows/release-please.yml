@@ -1,0 +1,44 @@
+name: Reusable Release Please
+
+on:
+  workflow_call:
+    inputs:
+      runner-labels:
+        description: JSON array of runner labels
+        type: string
+        default: '["ubuntu-latest"]'
+      app-client-id:
+        description: Client ID of the repository's release GitHub App
+        type: string
+    secrets:
+      app-private-key:
+        description: Private key of the repository's release GitHub App
+        required: false
+
+concurrency: release-please-${{ github.event.repository.default_branch }}
+
+jobs:
+  release:
+    name: Update release PR or publish GitHub release
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ${{ fromJSON(inputs.runner-labels) }}
+    timeout-minutes: 10
+    steps:
+      - name: Create release App token
+        if: inputs.app-client-id != ''
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ inputs.app-client-id }}
+          private-key: ${{ secrets.app-private-key }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+      - name: Run Release Please
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ steps.app.outputs.token || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
