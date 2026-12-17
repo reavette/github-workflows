@@ -25,3 +25,14 @@ jobs:
 
   conventional-commits:
     uses: ./.github/workflows/conventional-commits.yml
+
+  autorelease-app-permissions:
+    # GitHub validates nested permissions on this PR call before the release jobs skip.
+    if: github.event_name == 'pull_request'
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/autorelease.yml
+    with:
+      app-client-id: ci-permission-probe

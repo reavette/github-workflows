@@ -15,7 +15,12 @@ Call these at the job level using `reavette/github-workflows/.github/workflows/<
 
 Workflows default to `ubuntu-latest`. Pass `runner-labels` as a JSON array, such as `'["self-hosted","self-hosted-runner"]'`, to use a runner available to the caller.
 
-For Autorelease, define the triggers in the caller and grant the calling job `actions: read`, `contents: write`, `issues: write`, and `pull-requests: write`. Use the repository caller below as an example for App credentials, merge checks, and manual dry runs.
+Define Autorelease triggers in the caller. Grant the calling job permissions for its authentication mode.
+
+- **GitHub App**. Pass `app-client-id` and `app-private-key`, and grant `actions: read`, `contents: read`, and `pull-requests: read`. Release Please and Automerge use scoped App tokens for writes.
+- **Repository token**. Leave `app-client-id` empty and grant `actions: read`, `contents: write`, `issues: write`, and `pull-requests: write`. The Release Please fallback inherits these permissions.
+
+See the repository caller below for merge checks and manual dry runs.
 
 ## Setup actions
 
