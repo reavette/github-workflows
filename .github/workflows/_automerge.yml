@@ -24,7 +24,7 @@ jobs:
     with:
       app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
       dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
-      release-files: '[".release-please-manifest.json","CHANGELOG.md","version.txt"]'
+      release-files: '[".release-please-manifest.json","CHANGELOG.md"]'
       required-checks: >-
         {"_ci.yml":{"Workflow lint":[],"conventional-commits / Conventional Commit subjects":[]}}
     secrets:
