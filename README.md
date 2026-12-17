@@ -5,6 +5,7 @@ Reusable GitHub Actions workflows and setup actions. Pin each caller to a publis
 | Component | What it provides |
 | --- | --- |
 | `.github/workflows/release-please.yml` | Release PRs, tags, and GitHub releases using the caller’s Release Please config and manifest |
+| `.github/workflows/automerge.yml` | Opt-in squash merge for eligible Release Please PRs |
 | `.github/workflows/conventional-commits.yml` | Conventional Commit checks for the PR title and first commit |
 | `actions/setup-go` | Go from `go.mod` with module caching |
 | `actions/setup-python` | Python from `.python-version` |
@@ -98,3 +99,13 @@ If this repository is private, enable cross-repository access in **Settings → 
 Merge a releasable Conventional Commit to `main`. Release Please opens or updates a release PR and maintains the manifest, changelog, and `version.txt`. Once that PR is squash-merged, Release Please publishes the versioned tag and GitHub release. The first planned release is `v0.1.0`.
 
 Run `actionlint` from the repository root to check the workflows locally.
+
+### Automatic release PR merges
+
+**Automerge** uses the release GitHub App, such as Rocky Automation, to squash-merge an eligible Release Please PR. The caller specifies the exact release files and the CI checks that must pass on the PR's current commit.
+
+Install the release App on this repository and set `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY`. Run **Release** on `main` and wait for its release PR to pass CI. Run **Automerge** on `main` with `dry_run` enabled. Once the run reports the PR is eligible, set `RELEASE_AUTOMERGE=true` to enable live merges. Clear the variable to pause them.
+
+Other repositories can call `.github/workflows/automerge.yml` from a workflow that listens for their required CI workflows to complete on the Release Please branch. Grant the caller Actions, Contents, and Pull requests read access. Pass the App client ID and the named `app-private-key` secret. The App token used for merging needs Contents write access.
+
+Pass `release-files` as a JSON array. Pass `required-checks` as a JSON object keyed by workflow filename. Each workflow maps required job names to arrays of required step names. Use an empty array when the job's success is sufficient. For example, `{"ci.yml":{"test":[],"swift":["Test full iOS simulator suite"]}}` requires both jobs and that specific Swift step. Use the optional `runner-labels` input to select a runner with Bash, `gh`, and `jq`.

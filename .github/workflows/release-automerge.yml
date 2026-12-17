@@ -1,0 +1,31 @@
+name: Automerge
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [release-please--branches--main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Evaluate the release PR without merging
+        type: boolean
+        default: true
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+
+jobs:
+  automerge:
+    if: vars.RELEASE_APP_CLIENT_ID != ''
+    uses: ./.github/workflows/automerge.yml
+    with:
+      app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      release-files: '[".release-please-manifest.json","CHANGELOG.md","version.txt"]'
+      required-checks: >-
+        {"ci.yml":{"Workflow lint":[],"conventional-commits / Conventional Commit subjects":[]}}
+    secrets:
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

@@ -1,0 +1,189 @@
+name: Reusable Automerge
+
+on:
+  workflow_call:
+    inputs:
+      app-client-id:
+        description: Client ID of the GitHub App that manages release PRs
+        type: string
+        required: true
+      dry-run:
+        description: Evaluate the release PR without merging
+        type: boolean
+        default: true
+      release-files:
+        description: JSON array of files the release PR must change
+        type: string
+        required: true
+      required-checks:
+        description: JSON object mapping workflow filenames to jobs and required step names
+        type: string
+        required: true
+      runner-labels:
+        description: JSON array of runner labels for a runner with Bash, gh, and jq
+        type: string
+        default: '["ubuntu-latest"]'
+    secrets:
+      app-private-key:
+        description: Private key of the release GitHub App
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+
+concurrency: automerge-${{ github.event.repository.default_branch }}
+
+jobs:
+  automerge:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (inputs.dry-run || vars.RELEASE_AUTOMERGE == 'true') &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'workflow_run' &&
+          github.event.workflow_run.event == 'pull_request' &&
+          github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.head_repository.full_name == github.repository &&
+          github.event.workflow_run.head_branch == format('release-please--branches--{0}', github.event.repository.default_branch)))
+    runs-on: ${{ fromJSON(inputs.runner-labels) }}
+    timeout-minutes: 10
+    env:
+      GH_PROMPT_DISABLED: '1'
+    steps:
+      - name: Create release App token
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ inputs.app-client-id }}
+          private-key: ${{ secrets.app-private-key }}
+          permission-contents: write
+
+      - name: Check release PR eligibility
+        id: gate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          RELEASE_AUTHOR: ${{ steps.app.outputs.app-slug }}[bot]
+          EVENT_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RELEASE_FILES: ${{ inputs.release-files }}
+          REQUIRED_CHECKS: ${{ inputs.required-checks }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          if ! jq -e 'type == "array" and length > 0 and
+            all(.[]; type == "string" and length > 0) and (unique | length) == length' \
+            <<< "$RELEASE_FILES" >/dev/null ||
+            ! jq -e 'type == "object" and length > 0 and all(to_entries[];
+              (.key | test("^[A-Za-z0-9_.-]+[.]ya?ml$")) and
+              (.value | type == "object" and length > 0 and all(to_entries[];
+                (.key | length > 0) and
+                (.value | type == "array" and all(.[]; type == "string" and length > 0)))))' \
+              <<< "$REQUIRED_CHECKS" >/dev/null; then
+            echo '::error::Configure a nonempty release file list and required workflow jobs.'
+            exit 1
+          fi
+
+          repo="repos/$GITHUB_REPOSITORY"
+          release_branch="release-please--branches--$DEFAULT_BRANCH"
+
+          wait_for_release() {
+            echo "$1"
+            exit 0
+          }
+
+          matches_release() {
+            jq -e --arg repository "$GITHUB_REPOSITORY" --arg author "$RELEASE_AUTHOR" \
+              --arg base "$DEFAULT_BRANCH" --arg head "$release_branch" '
+                .state == "open" and .draft == false and .user.type == "Bot" and .user.login == $author and
+                .base.repo.full_name == $repository and .base.ref == $base and
+                .head.repo.full_name == $repository and .head.ref == $head and
+                any(.labels[]; .name == "autorelease: pending")
+              ' >/dev/null
+          }
+
+          pulls=$(gh api --method GET --paginate --slurp "$repo/pulls" \
+            -f state=open -f base="$DEFAULT_BRANCH" -f head="${GITHUB_REPOSITORY%%/*}:$release_branch")
+          if ! pr=$(jq -ce 'add | select(length == 1) | .[0]' <<< "$pulls") ||
+            ! matches_release <<< "$pr"; then
+            wait_for_release 'Waiting for one ready release PR from the configured App.'
+          fi
+
+          number=$(jq -er '.number' <<< "$pr")
+          sha=$(jq -er '.head.sha' <<< "$pr")
+          if [[ -n "$EVENT_HEAD_SHA" && "$EVENT_HEAD_SHA" != "$sha" ]]; then
+            wait_for_release 'The triggering CI run was for a different release commit.'
+          fi
+
+          files=$(gh api --paginate --slurp "$repo/pulls/$number/files")
+          if ! jq -e --argjson expected "$RELEASE_FILES" '
+            add | (map(.filename) | sort) == ($expected | sort) and
+              all(.[]; .status == "added" or .status == "modified")
+            ' <<< "$files" >/dev/null; then
+            wait_for_release 'The release PR changes unexpected files.'
+          fi
+
+          workflows=$(jq -r 'keys[]' <<< "$REQUIRED_CHECKS")
+          while IFS= read -r workflow; do
+            runs=$(gh api --method GET "$repo/actions/workflows/$workflow/runs" \
+              -f branch="$release_branch" -f head_sha="$sha" -f event=pull_request -F per_page=1)
+            if ! run_id=$(jq -er --arg sha "$sha" --arg repository "$GITHUB_REPOSITORY" '
+              .workflow_runs[0] | select(.head_sha == $sha and .head_repository.full_name == $repository and
+                .status == "completed" and .conclusion == "success") | .id
+              ' <<< "$runs"); then
+              wait_for_release "Waiting for $workflow to pass on the current release commit."
+            fi
+
+            jobs=$(gh api --method GET --paginate --slurp "$repo/actions/runs/$run_id/jobs" \
+              -f filter=latest -F per_page=100)
+            required_jobs=$(jq -c --arg workflow "$workflow" '.[$workflow]' <<< "$REQUIRED_CHECKS")
+            if ! jq -e --argjson required "$required_jobs" '
+              map(.jobs[]) as $jobs |
+              all($required | to_entries[]; . as $required_job |
+                any($jobs[]; . as $job |
+                  $job.name == $required_job.key and $job.conclusion == "success" and
+                  all($required_job.value[]; . as $required_step |
+                    any($job.steps[]?; .name == $required_step and .conclusion == "success"))))
+              ' <<< "$jobs" >/dev/null; then
+              wait_for_release "Waiting for the required jobs and steps in $workflow to pass."
+            fi
+          done <<< "$workflows"
+
+          base_ref="$repo/git/ref/heads/$DEFAULT_BRANCH"
+          base_sha=$(gh api "$base_ref" --jq '.object.sha')
+          comparison=$(gh api --method GET "$repo/compare/$base_sha...${sha}" -F per_page=1 --jq '.status')
+          if [[ "$comparison" != ahead ]]; then
+            wait_for_release "Waiting for the release PR to catch up to $DEFAULT_BRANCH."
+          fi
+          current=$(gh api "$repo/pulls/$number")
+          if ! matches_release <<< "$current" ||
+            [[ "$(jq -er '.head.sha' <<< "$current")" != "$sha" ]]; then
+            wait_for_release 'The release PR changed during validation.'
+          fi
+          if [[ "$(gh api "$base_ref" --jq '.object.sha')" != "$base_sha" ]]; then
+            wait_for_release "$DEFAULT_BRANCH advanced during validation."
+          fi
+
+          echo "Release PR #$number at $sha is eligible to merge."
+          if [[ "$DRY_RUN" == true ]]; then
+            exit 0
+          fi
+
+          request=$(jq -c '{number, sha: .head.sha, commit_title: .title}' <<< "$current")
+          printf 'request=%s\n' "$request" >> "$GITHUB_OUTPUT"
+
+      - name: Squash-merge the validated release PR
+        if: steps.gate.outputs.request != '' && !inputs.dry-run && vars.RELEASE_AUTOMERGE == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          MERGE_REQUEST: ${{ steps.gate.outputs.request }}
+        run: |
+          number=$(jq -er '.number' <<< "$MERGE_REQUEST")
+          payload=$(jq -c '{sha, commit_title, merge_method: "squash"}' <<< "$MERGE_REQUEST")
+          result=$(gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$number/merge" --input - <<< "$payload")
+          if ! jq -e '.merged == true' <<< "$result" >/dev/null; then
+            echo '::error::GitHub did not merge the release PR.'
+            exit 1
+          fi
+          echo "Squash-merged release PR #$number."
