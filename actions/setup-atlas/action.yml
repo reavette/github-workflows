@@ -1,0 +1,48 @@
+name: Setup Atlas
+description: Install the pinned and checksum-verified Atlas CLI on macOS and Linux
+
+runs:
+  using: composite
+  steps:
+    - name: Install Atlas
+      shell: bash
+      run: |
+        version=v1.3.0
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64)
+            platform=linux-amd64
+            checksum=cfc773e5b4e845bc01d680390c174648938a7f88bf30e5a2c83ae85217c21587
+            ;;
+          Linux-ARM64)
+            platform=linux-arm64
+            checksum=d2cfb1c71e58170bb4ddbe62107a38da4490f516ffa53a13abf57583819b6a40
+            ;;
+          macOS-X64)
+            platform=darwin-amd64
+            checksum=4b4d8621332eabc3e6e7554d799a98ceef6376c4d8bbad6ed7832b49655e3480
+            ;;
+          macOS-ARM64)
+            platform=darwin-arm64
+            checksum=47aaf7c295c7569c7eecfcbc53f02de862846ce1fbef16f1bd8ae98b03c3c68f
+            ;;
+          *)
+            echo '::error::Setup Atlas requires Linux or macOS on x64 or ARM64.'
+            exit 1
+            ;;
+        esac
+        tools_dir=$(mktemp -d "$RUNNER_TEMP/atlas.XXXXXXXX")
+        atlas_binary="$tools_dir/atlas"
+        curl --fail --silent --show-error --location --retry 3 --output "$atlas_binary" \
+          "https://atlasbinaries.com/atlas/atlas-$platform-$version"
+        if [[ "$RUNNER_OS" == macOS ]]; then
+          actual_checksum=$(shasum -a 256 < "$atlas_binary")
+        else
+          actual_checksum=$(sha256sum < "$atlas_binary")
+        fi
+        if [[ "${actual_checksum%% *}" != "$checksum" ]]; then
+          echo '::error::The Atlas download did not match its pinned SHA-256 checksum.'
+          exit 1
+        fi
+        chmod +x "$atlas_binary"
+        "$atlas_binary" version
+        printf '%s\n' "$tools_dir" >> "$GITHUB_PATH"
