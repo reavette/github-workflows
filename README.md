@@ -24,6 +24,7 @@ Use these as job steps with `reavette/github-workflows/actions/<action>@<version
 | [setup-python](actions/setup-python/action.yml) | Sets up Python from `.python-version` |
 | [setup-task](actions/setup-task/action.yml) | Installs a pinned Task version with an optional override |
 | [setup-actionlint](actions/setup-actionlint/action.yml) | Installs checksum-verified actionlint on Linux x64 |
+| [setup-atlas](actions/setup-atlas/action.yml) | Installs checksum-verified Atlas on macOS and Linux (x64 and ARM64) |
 
 ## Repository workflows
 
