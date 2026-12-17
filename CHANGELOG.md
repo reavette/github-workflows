@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/reavette/github-workflows/compare/v0.2.0...v0.3.0) (2026-12-17)
+
+
+### Features
+
+* **ci:** add reusable autorelease workflow ([f1e30f8](https://github.com/reavette/github-workflows/commit/f1e30f84cedbad04240af7467411442bca3b5fda)), closes [#32](https://github.com/reavette/github-workflows/issues/32)
+
 ## [0.2.0](https://github.com/reavette/github-workflows/compare/v0.1.2...v0.2.0) (2026-12-17)
 
 
