@@ -3,13 +3,13 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
-    '.github/workflows/_automerge.yml': []
+    '.github/workflows/_autorelease.yml': []
     '.github/workflows/_ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'github/gh-actions-lock@verify/v0.5.1'
-    '.github/workflows/_release.yml': []
     '.github/workflows/automerge.yml':
         - 'actions/create-github-app-token@v3.4.0'
+    '.github/workflows/autorelease.yml': []
     '.github/workflows/conventional-commits.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/release-please.yml':
