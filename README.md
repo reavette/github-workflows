@@ -8,11 +8,14 @@ Call these at the job level using `reavette/github-workflows/.github/workflows/<
 
 | Workflow | Purpose |
 | --- | --- |
+| [Autorelease](.github/workflows/autorelease.yml) | Runs Release Please or Automerge based on the caller's event |
 | [Release Please](.github/workflows/release-please.yml) | Creates release PRs, tags, and GitHub releases using the caller’s Release Please config and manifest |
 | [Conventional Commits](.github/workflows/conventional-commits.yml) | Checks the PR title and first commit subject |
 | [Automerge](.github/workflows/automerge.yml) | Opt-in squash merge for release PRs that pass the caller’s required checks |
 
 Workflows default to `ubuntu-latest`. Pass `runner-labels` as a JSON array, such as `'["self-hosted","self-hosted-runner"]'`, to use a runner available to the caller.
+
+For Autorelease, define the triggers in the caller and grant the calling job `actions: read`, `contents: write`, `issues: write`, and `pull-requests: write`. Use the repository caller below as an example for App credentials, merge checks, and manual dry runs.
 
 ## Setup actions
 
@@ -33,7 +36,6 @@ Run `gh actions-lock` in each calling repository and commit `.github/workflows/a
 A leading `_` marks workflows for this repository. These files also show how to call the shared workflows.
 
 - [`_ci.yml`](.github/workflows/_ci.yml) checks workflow syntax, locked dependencies, and PR subjects.
-- [`_release.yml`](.github/workflows/_release.yml) runs Release Please with the repository token or a GitHub App.
-- [`_automerge.yml`](.github/workflows/_automerge.yml) configures the release PR merge checks and dry run.
+- [`_autorelease.yml`](.github/workflows/_autorelease.yml) updates releases on pushes to main and checks release PRs for automerge when CI completes.
 
 Run `actionlint` to check workflow changes. Regenerate the lockfile with `gh actions-lock` and check it with `gh actions-lock --verify`. Dependabot updates public action references weekly.

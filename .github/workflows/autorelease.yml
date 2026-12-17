@@ -1,0 +1,77 @@
+name: Reusable Autorelease
+
+on:
+  workflow_call:
+    inputs:
+      operation:
+        description: Operation for manual dispatch (release or automerge)
+        type: string
+        default: release
+      dry-run:
+        description: Evaluate a manually dispatched automerge without merging
+        type: boolean
+        default: true
+      app-client-id:
+        description: Client ID of the repository's release GitHub App
+        type: string
+      runner-labels:
+        description: JSON array of runner labels
+        type: string
+        default: '["ubuntu-latest"]'
+      release-files:
+        description: JSON array of files the release PR must change for automerge
+        type: string
+      required-checks:
+        description: JSON object mapping workflow filenames to required jobs and steps for automerge
+        type: string
+    secrets:
+      app-private-key:
+        description: Private key of the repository's release GitHub App
+        required: false
+
+permissions: {}
+
+jobs:
+  release-with-app:
+    if: >-
+      inputs.app-client-id != '' &&
+      (github.event_name == 'push' ||
+        (github.event_name == 'workflow_dispatch' && inputs.operation == 'release'))
+    uses: ./.github/workflows/release-please.yml
+    with:
+      app-client-id: ${{ inputs.app-client-id }}
+      runner-labels: ${{ inputs.runner-labels }}
+    secrets:
+      app-private-key: ${{ secrets.app-private-key }}
+
+  release-with-repository-token:
+    if: >-
+      inputs.app-client-id == '' &&
+      (github.event_name == 'push' ||
+        (github.event_name == 'workflow_dispatch' && inputs.operation == 'release'))
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    uses: ./.github/workflows/release-please.yml
+    with:
+      runner-labels: ${{ inputs.runner-labels }}
+
+  automerge:
+    if: >-
+      inputs.app-client-id != '' &&
+      (github.event_name == 'workflow_run' ||
+        (github.event_name == 'workflow_dispatch' && inputs.operation == 'automerge'))
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/automerge.yml
+    with:
+      app-client-id: ${{ inputs.app-client-id }}
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+      release-files: ${{ inputs.release-files }}
+      required-checks: ${{ inputs.required-checks }}
+      runner-labels: ${{ inputs.runner-labels }}
+    secrets:
+      app-private-key: ${{ secrets.app-private-key }}
