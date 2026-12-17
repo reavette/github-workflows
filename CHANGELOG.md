@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/reavette/github-workflows/compare/v0.1.2...v0.2.0) (2026-12-17)
+
+
+### Features
+
+* **ci:** add shared Atlas setup action ([#27](https://github.com/reavette/github-workflows/issues/27)) ([6406934](https://github.com/reavette/github-workflows/commit/6406934c64ca3f1ac752077f48281463cae8c179)), closes [#26](https://github.com/reavette/github-workflows/issues/26)
+* **ci:** use caller lockfiles for setup action dependencies ([#29](https://github.com/reavette/github-workflows/issues/29)) ([8cfc6bf](https://github.com/reavette/github-workflows/commit/8cfc6bfb4f52bd72e3519962c03806830e543d10)), closes [#28](https://github.com/reavette/github-workflows/issues/28)
+
 ## [0.1.2](https://github.com/reavette/github-workflows/compare/v0.1.1...v0.1.2) (2026-12-17)
 
 
