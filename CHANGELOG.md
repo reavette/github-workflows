@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/reavette/github-workflows/compare/v0.3.0...v0.3.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **ci:** inherit caller token permissions in Autorelease ([#36](https://github.com/reavette/github-workflows/issues/36)) ([2b183f1](https://github.com/reavette/github-workflows/commit/2b183f1de300bf6639bd991605aeb09417057a8c)), closes [#35](https://github.com/reavette/github-workflows/issues/35)
+
 ## [0.3.0](https://github.com/reavette/github-workflows/compare/v0.2.0...v0.3.0) (2026-12-17)
 
 
