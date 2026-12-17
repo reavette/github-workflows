@@ -123,6 +123,18 @@ Only route trusted workloads to a persistent self-hosted runner. Public callers 
 
 If this repository is private, enable cross-repository access in **Settings → Actions → General → Access**. Private callers under the same owner can then use its workflows. Public callers require a public shared repository. [Sharing private workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/share-across-private-repositories) · [Reusable workflow access rules](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations)
 
+## Update action dependencies
+
+The workflow lockfile records the GitHub Actions commits that run in this repository's workflows. After changing an action reference or adding a workflow, regenerate and verify the lockfile from the repository root.
+
+```sh
+gh extension install github/gh-actions-lock --pin v0.5.1
+gh actions-lock
+gh actions-lock --verify
+```
+
+Review the locked commits alongside the workflow changes. When an application calls one of these reusable workflows, pin the workflow itself by its full commit SHA if you need an immutable reference. If the application uses an exported composite action directly, its own lockfile covers that call. [GitHub workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)
+
 ## Versioning this repository
 
 Merge a releasable Conventional Commit to `main`. Release Please opens or updates a release PR and maintains the manifest, changelog, and `version.txt`. Once that PR is squash-merged, Release Please publishes the versioned tag and GitHub release. The first planned release is `v0.1.0`.
