@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/reavette/github-workflows/compare/v0.1.0...v0.1.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **ci:** clarify shared workflow entry points ([341de00](https://github.com/reavette/github-workflows/commit/341de004631cd722419ca818df4ba318d0853870)), closes [#18](https://github.com/reavette/github-workflows/issues/18)
+
 ## 0.1.0 (2026-12-17)
 
 
