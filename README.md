@@ -26,6 +26,8 @@ Use these as job steps with `reavette/github-workflows/actions/<action>@<version
 | [setup-actionlint](actions/setup-actionlint/action.yml) | Installs checksum-verified actionlint on Linux x64 |
 | [setup-atlas](actions/setup-atlas/action.yml) | Installs checksum-verified Atlas on macOS and Linux (x64 and ARM64) |
 
+Run `gh actions-lock` in each calling repository and commit `.github/workflows/actions.lock` to pin the setup actions and their nested dependencies.
+
 ## Repository workflows
 
 A leading `_` marks workflows for this repository. These files also show how to call the shared workflows.
