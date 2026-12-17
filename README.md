@@ -4,7 +4,7 @@ Shared GitHub Actions workflows and setup actions. Pin callers to a [published v
 
 ## Reusable workflows
 
-Call these at the job level using `reavette/github-workflows/.github/workflows/<file>@v0.1.0`.
+Call these at the job level using `reavette/github-workflows/.github/workflows/<file>@<version>`.
 
 | Workflow | Purpose |
 | --- | --- |
@@ -16,7 +16,7 @@ Workflows default to `ubuntu-latest`. Pass `runner-labels` as a JSON array, such
 
 ## Setup actions
 
-Use these as job steps with `reavette/github-workflows/actions/<action>@v0.1.0`.
+Use these as job steps with `reavette/github-workflows/actions/<action>@<version>`.
 
 | Action | Purpose |
 | --- | --- |
