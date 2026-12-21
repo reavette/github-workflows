@@ -12,4 +12,4 @@ updates:
         patterns:
           - '*'
     commit-message:
-      prefix: 'fix(deps)'
+      prefix: 'chore(deps)'
