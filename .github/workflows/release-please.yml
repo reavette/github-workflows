@@ -37,7 +37,7 @@ jobs:
           permission-issues: write
           permission-pull-requests: write
       - name: Run Release Please
-        uses: googleapis/release-please-action@v5.0.2
+        uses: googleapis/release-please-action@v5.0.4
         with:
           token: ${{ steps.app.outputs.token || github.token }}
           config-file: release-please-config.json
