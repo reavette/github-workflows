@@ -29,7 +29,7 @@ jobs:
       - name: Create release App token
         if: inputs.app-client-id != ''
         id: app
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ inputs.app-client-id }}
           private-key: ${{ secrets.app-private-key }}
@@ -37,7 +37,7 @@ jobs:
           permission-issues: write
           permission-pull-requests: write
       - name: Run Release Please
-        uses: googleapis/release-please-action@v5.0.2
+        uses: googleapis/release-please-action@v5.0.4
         with:
           token: ${{ steps.app.outputs.token || github.token }}
           config-file: release-please-config.json
