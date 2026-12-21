@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/reavette/github-workflows/compare/v0.3.1...v0.3.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** bump the github-actions group across 1 directory with 2 updates ([#43](https://github.com/reavette/github-workflows/issues/43)) ([5c187ec](https://github.com/reavette/github-workflows/commit/5c187ecdd6049b9e435143a42424023740903f0c))
+
 ## [0.3.1](https://github.com/reavette/github-workflows/compare/v0.3.0...v0.3.1) (2026-12-17)
 
 
