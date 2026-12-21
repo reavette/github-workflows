@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/reavette/github-workflows/compare/v0.3.1...v0.3.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ci:** group weekly Dependabot updates ([#41](https://github.com/reavette/github-workflows/issues/41)) ([8b7e4c1](https://github.com/reavette/github-workflows/commit/8b7e4c1f33e21c5d8b848d080f8cd1600c24c3f9)), closes [#40](https://github.com/reavette/github-workflows/issues/40)
+
 ## [0.3.1](https://github.com/reavette/github-workflows/compare/v0.3.0...v0.3.1) (2026-12-17)
 
 
