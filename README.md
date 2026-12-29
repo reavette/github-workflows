@@ -44,3 +44,36 @@ A leading `_` marks workflows for this repository. These files also show how to 
 - [`_autorelease.yml`](.github/workflows/_autorelease.yml) updates releases on pushes to main and checks release PRs for automerge when CI completes.
 
 Run `actionlint` to check workflow changes. Regenerate the lockfile with `gh actions-lock` and check it with `gh actions-lock --verify`. Dependabot updates public action references weekly.
+
+## macOS self-hosted runner startup
+
+Run these tools from the dedicated runner account's graphical login session.
+Register each runner and install its GitHub service with `./svc.sh install` first.
+Use one directory per runner, for example
+`~/actions-runner-project-a` and `~/actions-runner-project-b`.
+
+```sh
+./scripts/macos-ci/install-startup.sh "$HOME/actions-runner-project-a" "$HOME/actions-runner-project-b"
+```
+
+The installer loads a per-user LaunchAgent immediately and at future logins.
+It uses the existing default Colima profile, waits for the Docker context, and
+checks the selected GitHub services every minute. Check
+`~/Library/Logs/github-actions-ci/stderr.log` if a runner stays offline. After a
+reboot, log in to the runner account to make the graphical session available to
+Xcode simulators and launchd.
+
+To normalize an older path, wait for all runner jobs to finish, unload the
+startup helper if installed, and stop the registered services. Then relocate
+the existing directory and rerun the installer with the new paths:
+
+```sh
+launchctl bootout "gui/$(id -u)/io.github.reavette.ci-startup"
+./scripts/macos-ci/relocate-runner.sh project-a-actions-runner actions-runner-project-a
+./scripts/macos-ci/install-startup.sh "$HOME/actions-runner-project-a" "$HOME/actions-runner-project-b"
+```
+
+The relocation script preserves the registration, updates the runner's
+LaunchAgent and any old mount path in the default Colima profile, and stops
+the idle VM so it can reopen with the new mount. Use the installed runner
+service's `./svc.sh stop` and `./svc.sh start` for a manual stop or start.
