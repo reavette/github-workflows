@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/reavette/github-workflows/compare/v0.3.1...v0.3.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ci:** manage shared macOS runner startup and relocation ([#50](https://github.com/reavette/github-workflows/issues/50)) ([5f323c6](https://github.com/reavette/github-workflows/commit/5f323c66075f93f54f1f693908df51fe625f76c2)), refs [#49](https://github.com/reavette/github-workflows/issues/49)
+
 ## [0.3.1](https://github.com/reavette/github-workflows/compare/v0.3.0...v0.3.1) (2026-12-17)
 
 
