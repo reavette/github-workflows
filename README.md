@@ -1,10 +1,8 @@
 # GitHub Workflows
 
-Shared GitHub Actions workflows and setup actions. Pin callers to a [published version](https://github.com/reavette/github-workflows/releases) or a full commit SHA.
+Shared GitHub Actions workflows and setup actions.
 
 ## Reusable workflows
-
-Call these at the job level using `reavette/github-workflows/.github/workflows/<file>@<version>`.
 
 | Workflow | Purpose |
 | --- | --- |
@@ -13,18 +11,7 @@ Call these at the job level using `reavette/github-workflows/.github/workflows/<
 | [Conventional Commits](.github/workflows/conventional-commits.yml) | Checks the PR title and first commit subject |
 | [Automerge](.github/workflows/automerge.yml) | Opt-in squash merge for release PRs that pass the caller’s required checks |
 
-Workflows default to `ubuntu-latest`. Pass `runner-labels` as a JSON array, such as `'["self-hosted","self-hosted-runner"]'`, to use a runner available to the caller.
-
-Define Autorelease triggers in the caller. Grant the calling job permissions for its authentication mode.
-
-- **GitHub App**. Pass `app-client-id` and `app-private-key`, and grant `actions: read`, `contents: read`, and `pull-requests: read`. Release Please and Automerge use scoped App tokens for writes.
-- **Repository token**. Leave `app-client-id` empty and grant `actions: read`, `contents: write`, `issues: write`, and `pull-requests: write`. The Release Please fallback inherits these permissions.
-
-See the repository caller below for merge checks and manual dry runs.
-
 ## Setup actions
-
-Use these as job steps with `reavette/github-workflows/actions/<action>@<version>`.
 
 | Action | Purpose |
 | --- | --- |
@@ -42,5 +29,3 @@ A leading `_` marks workflows for this repository. These files also show how to 
 
 - [`_ci.yml`](.github/workflows/_ci.yml) checks workflow syntax, locked dependencies, and PR subjects.
 - [`_autorelease.yml`](.github/workflows/_autorelease.yml) updates releases on pushes to main and checks release PRs for automerge when CI completes.
-
-Run `actionlint` to check workflow changes. Regenerate the lockfile with `gh actions-lock` and check it with `gh actions-lock --verify`. Dependabot updates public action references weekly.
